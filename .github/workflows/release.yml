@@ -1,0 +1,34 @@
+name: Create Release Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Create release package
+      run: |
+        zip -r seoredirectmanager-${{ github.ref_name }}.zip . \
+          -x "*.git*" \
+          -x "*.github*" \
+          -x "*.gitignore" \
+          -x "docs/*" \
+          -x "README.md" \
+          -x "CONTRIBUTING.md" \
+          -x "CHANGELOG.md" \
+          -x "LICENSE"
+    
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: seoredirectmanager-${{ github.ref_name }}.zip
+        generate_release_notes: true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
